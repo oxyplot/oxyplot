@@ -9,6 +9,8 @@
 
 namespace OxyPlot.Series
 {
+    using System.Collections.Generic;
+
     /// <summary>
     /// Represents an item in an IntervalBarSeries.
     /// </summary>
@@ -62,18 +64,23 @@ namespace OxyPlot.Series
         /// <returns>C# code.</returns>
         public string ToCode()
         {
-            if (this.Color.IsUndefined())
+            var initializers = new List<KeyValuePair<string, object>>();
+            if (!this.Color.IsAutomatic())
             {
-                return CodeGenerator.FormatConstructor(
-                    this.GetType(), "{0},{1},{2},{3}", this.Start, this.End, this.Title, this.Color.ToCode());
+                initializers.Add(new KeyValuePair<string, object>(nameof(this.Color), this.Color));
+            }
+
+            if (this.CategoryIndex != -1)
+            {
+                initializers.Add(new KeyValuePair<string, object>(nameof(this.CategoryIndex), this.CategoryIndex));
             }
 
             if (this.Title != null)
             {
-                return CodeGenerator.FormatConstructor(this.GetType(), "{0},{1},{2}", this.Start, this.End, this.Title);
+                return CodeGenerator.FormatConstructor(this.GetType(), "{0},{1},{2}", new object[] { this.Start, this.End, this.Title }, initializers);
             }
 
-            return CodeGenerator.FormatConstructor(this.GetType(), "{0},{1}", this.Start, this.End);
+            return CodeGenerator.FormatConstructor(this.GetType(), "{0},{1}", new object[] { this.Start, this.End }, initializers);
         }
     }
 }

@@ -9,6 +9,8 @@
 
 namespace OxyPlot.Series
 {
+    using System.Collections.Generic;
+
     /// <summary>
     /// Represents an item for the TornadoBarSeries.
     /// </summary>
@@ -57,36 +59,34 @@ namespace OxyPlot.Series
         /// <returns>C# code.</returns>
         public string ToCode()
         {
-            if (!this.MaximumColor.IsUndefined())
+            // TornadoBarItem only has a parameterless constructor, so all values are set in an object initializer
+            var initializers = new List<KeyValuePair<string, object>>
             {
-                return CodeGenerator.FormatConstructor(
-                    this.GetType(),
-                    "{0},{1},{2},{3},{4}",
-                    this.Minimum,
-                    this.Maximum,
-                    this.BaseValue,
-                    this.MinimumColor.ToCode(),
-                    this.MaximumColor.ToCode());
-            }
-
-            if (!this.MinimumColor.IsUndefined())
-            {
-                return CodeGenerator.FormatConstructor(
-                    this.GetType(),
-                    "{0},{1},{2},{3}",
-                    this.Minimum,
-                    this.Maximum,
-                    this.BaseValue,
-                    this.MinimumColor.ToCode());
-            }
+                new KeyValuePair<string, object>(nameof(this.Minimum), this.Minimum),
+                new KeyValuePair<string, object>(nameof(this.Maximum), this.Maximum),
+            };
 
             if (!double.IsNaN(this.BaseValue))
             {
-                return CodeGenerator.FormatConstructor(
-                    this.GetType(), "{0},{1},{2}", this.Minimum, this.Maximum, this.BaseValue);
+                initializers.Add(new KeyValuePair<string, object>(nameof(this.BaseValue), this.BaseValue));
             }
 
-            return CodeGenerator.FormatConstructor(this.GetType(), "{0},{1}", this.Minimum, this.Maximum);
+            if (!this.MinimumColor.IsAutomatic())
+            {
+                initializers.Add(new KeyValuePair<string, object>(nameof(this.MinimumColor), this.MinimumColor));
+            }
+
+            if (!this.MaximumColor.IsAutomatic())
+            {
+                initializers.Add(new KeyValuePair<string, object>(nameof(this.MaximumColor), this.MaximumColor));
+            }
+
+            if (this.CategoryIndex != -1)
+            {
+                initializers.Add(new KeyValuePair<string, object>(nameof(this.CategoryIndex), this.CategoryIndex));
+            }
+
+            return CodeGenerator.FormatConstructor(this.GetType(), string.Empty, new object[0], initializers);
         }
     }
 }

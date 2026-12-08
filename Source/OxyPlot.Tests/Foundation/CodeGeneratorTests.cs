@@ -56,5 +56,41 @@ namespace OxyPlot.Tests
 
             StringAssert.Contains(@"{1}: {2:m\\:ss\\.ff}\n{3}: {4:0.##}", plot.ToCode());
         }
+
+        /// <summary>
+        /// Tests that the code generated for bar items only uses constructors that exist,
+        /// and sets the remaining properties in an object initializer (#1719).
+        /// </summary>
+        [Test]
+        public void BarItemsGenerateValidConstructorCalls()
+        {
+            Assert.That(new Series.BarItem(1).ToCode(), Is.EqualTo("new BarItem(1)"));
+            Assert.That(new Series.BarItem(1, 2).ToCode(), Is.EqualTo("new BarItem(1,2)"));
+            Assert.That(
+                new Series.BarItem(1, 2) { Color = OxyColors.Red }.ToCode(),
+                Is.EqualTo("new BarItem(1,2) { Color = OxyColors.Red }"));
+
+            Assert.That(new Series.ErrorBarItem(1, 0.5).ToCode(), Is.EqualTo("new ErrorBarItem(1,0.5)"));
+            Assert.That(
+                new Series.ErrorBarItem(1, 0.5, 2) { Color = OxyColors.Red }.ToCode(),
+                Is.EqualTo("new ErrorBarItem(1,0.5,2) { Color = OxyColors.Red }"));
+
+            Assert.That(new Series.IntervalBarItem(1, 2).ToCode(), Is.EqualTo("new IntervalBarItem(1,2)"));
+            Assert.That(
+                new Series.IntervalBarItem(1, 2, "a") { Color = OxyColors.Red, CategoryIndex = 3 }.ToCode(),
+                Is.EqualTo("new IntervalBarItem(1,2,\"a\") { Color = OxyColors.Red, CategoryIndex = 3 }"));
+
+            Assert.That(new Series.RectangleBarItem(1, 2, 3, 4).ToCode(), Is.EqualTo("new RectangleBarItem(1,2,3,4)"));
+            Assert.That(
+                new Series.RectangleBarItem(1, 2, 3, 4) { Title = "a", Color = OxyColors.Red }.ToCode(),
+                Is.EqualTo("new RectangleBarItem(1,2,3,4) { Title = \"a\", Color = OxyColors.Red }"));
+
+            Assert.That(
+                new Series.TornadoBarItem { Minimum = 1, Maximum = 2 }.ToCode(),
+                Is.EqualTo("new TornadoBarItem() { Minimum = 1, Maximum = 2 }"));
+            Assert.That(
+                new Series.TornadoBarItem { Minimum = 1, Maximum = 2, BaseValue = 0, MinimumColor = OxyColors.Red, MaximumColor = OxyColors.Blue }.ToCode(),
+                Is.EqualTo("new TornadoBarItem() { Minimum = 1, Maximum = 2, BaseValue = 0, MinimumColor = OxyColors.Red, MaximumColor = OxyColors.Blue }"));
+        }
     }
 }
