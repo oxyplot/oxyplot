@@ -24,6 +24,7 @@ namespace OxyPlot
             this.Width = 600;
             this.Height = 400;
             this.IsDocument = true;
+            this.ClipPathIdPrefix = "clipPath";
         }
 
         /// <summary>
@@ -47,6 +48,12 @@ namespace OxyPlot
         public bool UseVerticalTextAlignmentWorkaround { get; set; }
 
         /// <summary>
+        /// Gets or sets the prefix of the identifiers of the clip paths. The default value is <c>clipPath</c>.
+        /// </summary>
+        /// <remarks>Use a different prefix for each exported plot if several SVG documents are embedded in the same HTML document, as the identifiers must be unique within the HTML document.</remarks>
+        public string ClipPathIdPrefix { get; set; }
+
+        /// <summary>
         /// Gets or sets the text measurer.
         /// </summary>
         public IRenderContext TextMeasurer { get; set; }
@@ -61,7 +68,8 @@ namespace OxyPlot
         /// <param name="isDocument">if set to <c>true</c>, the xml headers will be included (?xml and !DOCTYPE).</param>
         /// <param name="textMeasurer">The text measurer.</param>
         /// <param name="useVerticalTextAlignmentWorkaround">Whether to use the workaround for vertical text alignment</param>
-        public static void Export(IPlotModel model, Stream stream, double width, double height, bool isDocument, IRenderContext textMeasurer = null, bool useVerticalTextAlignmentWorkaround = false)
+        /// <param name="clipPathIdPrefix">The prefix of the identifiers of the clip paths. Use a different prefix for each plot if several SVG documents are embedded in the same HTML document.</param>
+        public static void Export(IPlotModel model, Stream stream, double width, double height, bool isDocument, IRenderContext textMeasurer = null, bool useVerticalTextAlignmentWorkaround = false, string clipPathIdPrefix = "clipPath")
         {
             if (textMeasurer == null)
             {
@@ -70,6 +78,7 @@ namespace OxyPlot
 
             using (var rc = new SvgRenderContext(stream, width, height, isDocument, textMeasurer, model.Background, useVerticalTextAlignmentWorkaround))
             {
+                rc.ClipPathIdPrefix = clipPathIdPrefix;
                 model.Update(true);
                 model.Render(rc, new OxyRect(0, 0, width, height));
                 rc.Complete();
@@ -87,12 +96,13 @@ namespace OxyPlot
         /// <param name="textMeasurer">The text measurer.</param>
         /// <returns>The plot as an <c>SVG</c> string.</returns>
         /// <param name="useVerticalTextAlignmentWorkaround">Whether to use the workaround for vertical text alignment</param>
-        public static string ExportToString(IPlotModel model, double width, double height, bool isDocument, IRenderContext textMeasurer = null, bool useVerticalTextAlignmentWorkaround = false)
+        /// <param name="clipPathIdPrefix">The prefix of the identifiers of the clip paths. Use a different prefix for each plot if several SVG documents are embedded in the same HTML document.</param>
+        public static string ExportToString(IPlotModel model, double width, double height, bool isDocument, IRenderContext textMeasurer = null, bool useVerticalTextAlignmentWorkaround = false, string clipPathIdPrefix = "clipPath")
         {
             string svg;
             using (var ms = new MemoryStream())
             {
-                Export(model, ms, width, height, isDocument, textMeasurer, useVerticalTextAlignmentWorkaround);
+                Export(model, ms, width, height, isDocument, textMeasurer, useVerticalTextAlignmentWorkaround, clipPathIdPrefix);
                 ms.Flush();
                 ms.Position = 0;
                 var sr = new StreamReader(ms);
@@ -109,7 +119,7 @@ namespace OxyPlot
         /// <param name="stream">The target stream.</param>
         public void Export(IPlotModel model, Stream stream)
         {
-            Export(model, stream, this.Width, this.Height, this.IsDocument, this.TextMeasurer, this.UseVerticalTextAlignmentWorkaround);
+            Export(model, stream, this.Width, this.Height, this.IsDocument, this.TextMeasurer, this.UseVerticalTextAlignmentWorkaround, this.ClipPathIdPrefix);
         }
 
         /// <summary>
@@ -119,7 +129,7 @@ namespace OxyPlot
         /// <returns>the SVG content as a string.</returns>
         public string ExportToString(IPlotModel model)
         {
-            return ExportToString(model, this.Width, this.Height, this.IsDocument, this.TextMeasurer, this.UseVerticalTextAlignmentWorkaround);
+            return ExportToString(model, this.Width, this.Height, this.IsDocument, this.TextMeasurer, this.UseVerticalTextAlignmentWorkaround, this.ClipPathIdPrefix);
         }
     }
 }

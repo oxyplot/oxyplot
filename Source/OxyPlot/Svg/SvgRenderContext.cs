@@ -67,6 +67,15 @@ namespace OxyPlot
         public bool UseVerticalTextAlignmentWorkaround { get; set; }
 
         /// <summary>
+        /// Gets or sets the prefix of the identifiers of the clip paths. The default value is <c>clipPath</c>.
+        /// </summary>
+        public string ClipPathIdPrefix
+        {
+            get => this.w.ClipPathIdPrefix;
+            set => this.w.ClipPathIdPrefix = value;
+        }
+
+        /// <summary>
         /// Closes the svg writer.
         /// </summary>
         public void Close()
