@@ -6,6 +6,7 @@ All notable changes to this project will be documented in this file.
 ### Added
 
 - Example to demonstrate how to create vertical BarSeries
+- `ClipPathIdPrefix` on `SvgExporter`, `SvgRenderContext` and `SvgWriter`, so the clip path identifiers of several SVG documents embedded in the same HTML document can be made unique (#2166)
 
 ### Fixed
 - DateTimeAxis converting local time rather than UTC to TimeZone

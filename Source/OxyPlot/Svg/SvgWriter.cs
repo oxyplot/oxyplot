@@ -41,6 +41,7 @@ namespace OxyPlot
             : base(stream)
         {
             this.IsDocument = isDocument;
+            this.ClipPathIdPrefix = "clipPath";
             this.NumberFormat = "0.####";
             this.WriteHeader(width, height);
         }
@@ -49,6 +50,12 @@ namespace OxyPlot
         /// Gets or sets a value indicating whether this writer should produce a stand-alone document.
         /// </summary>
         public bool IsDocument { get; set; }
+
+        /// <summary>
+        /// Gets or sets the prefix of the identifiers of the clip paths. The default value is <c>clipPath</c>.
+        /// </summary>
+        /// <remarks>Use a different prefix for each writer if several SVG documents are embedded in the same HTML document, as the identifiers must be unique within the HTML document.</remarks>
+        public string ClipPathIdPrefix { get; set; }
 
         /// <summary>
         /// Gets or sets the number format.
@@ -185,7 +192,7 @@ namespace OxyPlot
             // http://www.w3.org/TR/SVG/masking.html
             // https://developer.mozilla.org/en-US/docs/Web/SVG/Element/clipPath
             // http://www.svgbasics.com/clipping.html
-            var clipPath = "clipPath" + this.clipPathNumber++;
+            var clipPath = this.ClipPathIdPrefix + this.clipPathNumber++;
 
             this.WriteStartElement("defs");
             this.WriteStartElement("clipPath");
