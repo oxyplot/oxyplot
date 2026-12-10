@@ -9,6 +9,7 @@ All notable changes to this project will be documented in this file.
 
 ### Fixed
 - DateTimeAxis converting local time rather than UTC to TimeZone
+- HeatMapSeries with a single row or column producing NaN axis ranges and label positions (#1575)
 
 ### Changed
 - Target .NET 10, remove target .NET 6 (out of support and incompatible with nuget updates)
