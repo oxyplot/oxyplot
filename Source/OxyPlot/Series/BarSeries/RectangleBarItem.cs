@@ -9,6 +9,8 @@
 
 namespace OxyPlot.Series
 {
+    using System.Collections.Generic;
+
     /// <summary>
     /// Represents a rectangle item in a RectangleBarSeries.
     /// </summary>
@@ -75,27 +77,19 @@ namespace OxyPlot.Series
         /// <returns>C# code.</returns>
         public string ToCode()
         {
-            if (!this.Color.IsUndefined())
-            {
-                return CodeGenerator.FormatConstructor(
-                    this.GetType(),
-                    "{0},{1},{2},{3},{4},{5}",
-                    this.X0,
-                    this.Y0,
-                    this.X1,
-                    this.Y1,
-                    this.Title,
-                    this.Color.ToCode());
-            }
-
+            var initializers = new List<KeyValuePair<string, object>>();
             if (this.Title != null)
             {
-                return CodeGenerator.FormatConstructor(
-                    this.GetType(), "{0},{1},{2},{3},{4}", this.X0, this.Y0, this.X1, this.Y1, this.Title);
+                initializers.Add(new KeyValuePair<string, object>(nameof(this.Title), this.Title));
+            }
+
+            if (!this.Color.IsAutomatic())
+            {
+                initializers.Add(new KeyValuePair<string, object>(nameof(this.Color), this.Color));
             }
 
             return CodeGenerator.FormatConstructor(
-                this.GetType(), "{0},{1},{2},{3}", this.X0, this.Y0, this.X1, this.Y1);
+                this.GetType(), "{0},{1},{2},{3}", new object[] { this.X0, this.Y0, this.X1, this.Y1 }, initializers);
         }
     }
 }

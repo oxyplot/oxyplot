@@ -123,6 +123,26 @@ namespace OxyPlot
         }
 
         /// <summary>
+        /// Formats a constructor followed by an object initializer for properties that cannot be set through the constructor.
+        /// </summary>
+        /// <param name="type">The type.</param>
+        /// <param name="format">The format of the constructor arguments.</param>
+        /// <param name="values">The argument values.</param>
+        /// <param name="initializers">The property names and values to put in the object initializer. If empty, no initializer is added.</param>
+        /// <returns>The formatted constructor and object initializer.</returns>
+        public static string FormatConstructor(Type type, string format, object[] values, IList<KeyValuePair<string, object>> initializers)
+        {
+            var constructor = FormatConstructor(type, format, values);
+            if (initializers.Count == 0)
+            {
+                return constructor;
+            }
+
+            var assignments = initializers.Select(kvp => string.Format("{0} = {1}", kvp.Key, kvp.Value.ToCode()));
+            return string.Format("{0} {{ {1} }}", constructor, string.Join(", ", assignments));
+        }
+
+        /// <summary>
         /// Returns the c# code for this model.
         /// </summary>
         /// <returns>C# code.</returns>
