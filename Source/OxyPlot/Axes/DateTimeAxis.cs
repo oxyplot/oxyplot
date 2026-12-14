@@ -240,7 +240,6 @@ namespace OxyPlot.Axes
             switch (this.actualIntervalType)
             {
                 case DateTimeIntervalType.Years:
-                    this.ActualMinorStep = 31;
                     this.actualMinorIntervalType = DateTimeIntervalType.Years;
                     if (this.StringFormat == null)
                     {
