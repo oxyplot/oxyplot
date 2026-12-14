@@ -217,14 +217,14 @@ namespace OxyPlot.Series
 
             int m = this.Data.GetLength(0);
             int n = this.Data.GetLength(1);
-            double dx = (this.X1 - this.X0) / (m - 1);
-            double dy = (this.Y1 - this.Y0) / (n - 1);
+            double dx = GetStep(this.X1 - this.X0, m);
+            double dy = GetStep(this.Y1 - this.Y0, n);
 
             if (this.CoordinateDefinition == HeatMapCoordinateDefinition.Center)
             {
                 if (this.XAxis.IsLogarithmic())
                 {
-                    double gx = Math.Log(this.X1 / this.X0) / (m - 1);
+                    double gx = GetStep(Math.Log(this.X1 / this.X0), m);
                     left *= Math.Exp(gx / -2);
                     right *= Math.Exp(gx / 2);
                 }
@@ -236,7 +236,7 @@ namespace OxyPlot.Series
 
                 if (this.YAxis.IsLogarithmic())
                 {
-                    double gy = Math.Log(this.Y1 / this.Y0) / (n - 1);
+                    double gy = GetStep(Math.Log(this.Y1 / this.Y0), n);
                     bottom *= Math.Exp(gy / -2);
                     top *= Math.Exp(gy / 2);
                 }
@@ -329,24 +329,24 @@ namespace OxyPlot.Series
 
             if (this.XAxis.IsLogarithmic())
             {
-                double gx = Math.Log(this.X1 / this.X0) / (this.Data.GetLength(0) - 1);
-                i = Math.Log(p.X / this.X0) / gx;
+                double gx = GetStep(Math.Log(this.X1 / this.X0), this.Data.GetLength(0));
+                i = gx != 0 ? Math.Log(p.X / this.X0) / gx : 0;
             }
             else
             {
-                double dx = (this.X1 - this.X0) / (this.Data.GetLength(0) - 1);
-                i = (p.X - this.X0) / dx;
+                double dx = GetStep(this.X1 - this.X0, this.Data.GetLength(0));
+                i = dx != 0 ? (p.X - this.X0) / dx : 0;
             }
 
             if (this.YAxis.IsLogarithmic())
             {
-                double gy = Math.Log(this.Y1 / this.Y0) / (this.Data.GetLength(1) - 1);
-                j = Math.Log(p.Y / this.Y0) / gy;
+                double gy = GetStep(Math.Log(this.Y1 / this.Y0), this.Data.GetLength(1));
+                j = gy != 0 ? Math.Log(p.Y / this.Y0) / gy : 0;
             }
             else
             {
-                double dy = (this.Y1 - this.Y0) / (this.Data.GetLength(1) - 1);
-                j = (p.Y - this.Y0) / dy;
+                double dy = GetStep(this.Y1 - this.Y0, this.Data.GetLength(1));
+                j = dy != 0 ? (p.Y - this.Y0) / dy : 0;
             }
 
             if (!interpolate)
@@ -359,23 +359,23 @@ namespace OxyPlot.Series
 
                 if (this.XAxis.IsLogarithmic())
                 {
-                    double gx = Math.Log(this.X1 / this.X0) / (this.Data.GetLength(0) - 1);
+                    double gx = GetStep(Math.Log(this.X1 / this.X0), this.Data.GetLength(0));
                     px = this.X0 * Math.Exp(i * gx);
                 }
                 else
                 {
-                    double dx = (this.X1 - this.X0) / (this.Data.GetLength(0) - 1);
+                    double dx = GetStep(this.X1 - this.X0, this.Data.GetLength(0));
                     px = (i * dx) + this.X0;
                 }
 
                 if (this.YAxis.IsLogarithmic())
                 {
-                    double gy = Math.Log(this.Y1 / this.Y0) / (this.Data.GetLength(1) - 1);
+                    double gy = GetStep(Math.Log(this.Y1 / this.Y0), this.Data.GetLength(1));
                     py = this.Y0 * Math.Exp(j * gy);
                 }
                 else
                 {
-                    double dy = (this.Y1 - this.Y0) / (this.Data.GetLength(1) - 1);
+                    double dy = GetStep(this.Y1 - this.Y0, this.Data.GetLength(1));
                     py = (j * dy) + this.Y0;
                 }
 
@@ -427,6 +427,17 @@ namespace OxyPlot.Series
         }
 
         /// <summary>
+        /// Gets the distance between the mid points of two neighbouring elements along one dimension.
+        /// </summary>
+        /// <param name="span">The distance between the first and the last element.</param>
+        /// <param name="count">The number of elements along the dimension.</param>
+        /// <returns>The step between two neighbouring elements, or <c>0</c> if there is only one element.</returns>
+        private static double GetStep(double span, int count)
+        {
+            return count > 1 ? span / (count - 1) : 0;
+        }
+
+        /// <summary>
         /// Updates the maximum and minimum values of the series for the x and y dimensions only.
         /// </summary>
         protected internal void UpdateMaxMinXY()
@@ -444,26 +455,26 @@ namespace OxyPlot.Series
             {
                 if (this.XAxis.IsLogarithmic())
                 {
-                    double gx = Math.Log(this.MaxX / this.MinX) / (m - 1);
+                    double gx = GetStep(Math.Log(this.MaxX / this.MinX), m);
                     this.MinX *= Math.Exp(gx / -2);
                     this.MaxX *= Math.Exp(gx / 2);
                 }
                 else
                 {
-                    double dx = (this.MaxX - this.MinX) / (m - 1);
+                    double dx = GetStep(this.MaxX - this.MinX, m);
                     this.MinX -= dx / 2;
                     this.MaxX += dx / 2;
                 }
 
                 if (this.YAxis.IsLogarithmic())
                 {
-                    double gy = Math.Log(this.MaxY / this.MinY) / (n - 1);
+                    double gy = GetStep(Math.Log(this.MaxY / this.MinY), n);
                     this.MinY *= Math.Exp(gy / -2);
                     this.MaxY *= Math.Exp(gy / 2);
                 }
                 else
                 {
-                    double dy = (this.MaxY - this.MinY) / (n - 1);
+                    double dy = GetStep(this.MaxY - this.MinY, n);
                     this.MinY -= dy / 2;
                     this.MaxY += dy / 2;
                 }
@@ -516,8 +527,8 @@ namespace OxyPlot.Series
             var s00 = this.Orientate(this.Transform(left, bottom)); // disorientate
             var s11 = this.Orientate(this.Transform(right, top)); // disorientate
 
-            double sdx = (s11.X - s00.X) / (m - 1);
-            double sdy = (s11.Y - s00.Y) / (n - 1);
+            double sdx = GetStep(s11.X - s00.X, m);
+            double sdy = GetStep(s11.Y - s00.Y, n);
 
             for (int i = 0; i < m; i++)
             {
