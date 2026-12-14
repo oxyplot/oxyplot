@@ -9,6 +9,7 @@ namespace OxyPlot.Tests
     using System.Collections.Generic;
     using System.Diagnostics.CodeAnalysis;
     using System.IO;
+    using System.Linq;
 
     using NUnit.Framework;
 
@@ -146,6 +147,59 @@ namespace OxyPlot.Tests
             }
 
             SvgAssert.IsValidFile(FileName);
+        }
+
+        [Test]
+        public void BeginClip_DefaultPrefix_UsesClipPathNumbers()
+        {
+            Assert.That(WriteClippedRectangles(null, 2), Is.EqualTo(new[] { "clipPath1", "clipPath2" }));
+        }
+
+        [Test]
+        public void BeginClip_CustomPrefix_UsesPrefixInIdsAndReferences()
+        {
+            var ids = WriteClippedRectangles("chart-a-", 2, out var references);
+
+            Assert.That(ids, Is.EqualTo(new[] { "chart-a-1", "chart-a-2" }));
+            Assert.That(references, Is.EqualTo(new[] { "url(#chart-a-1)", "url(#chart-a-2)" }));
+        }
+
+        [Test]
+        public void BeginClip_DifferentPrefixes_DoNotCollide()
+        {
+            var first = WriteClippedRectangles("a-", 2);
+            var second = WriteClippedRectangles("b-", 2);
+
+            Assert.That(first.Intersect(second), Is.Empty);
+        }
+
+        private static List<string> WriteClippedRectangles(string prefix, int count)
+        {
+            return WriteClippedRectangles(prefix, count, out _);
+        }
+
+        private static List<string> WriteClippedRectangles(string prefix, int count, out List<string> references)
+        {
+            using (var s = new MemoryStream())
+            {
+                using (var w = new SvgWriter(s, 200, 200))
+                {
+                    if (prefix != null)
+                    {
+                        w.ClipPathIdPrefix = prefix;
+                    }
+
+                    for (var i = 0; i < count; i++)
+                    {
+                        w.BeginClip(5, 5, 95, 45);
+                        w.EndClip();
+                    }
+                }
+
+                var svg = System.Text.Encoding.UTF8.GetString(s.ToArray());
+                references = System.Text.RegularExpressions.Regex.Matches(svg, "clip-path=\"([^\"]+)\"").Cast<System.Text.RegularExpressions.Match>().Select(m => m.Groups[1].Value).ToList();
+                return System.Text.RegularExpressions.Regex.Matches(svg, "<clipPath id=\"([^\"]+)\"").Cast<System.Text.RegularExpressions.Match>().Select(m => m.Groups[1].Value).ToList();
+            }
         }
 
         [Test]

@@ -29,6 +29,27 @@ namespace OxyPlot.Tests
         }
 
         [Test]
+        public void ExportToString_ClipPathIdPrefix_MakesClipPathIdsUnique()
+        {
+            string Export(string prefix)
+            {
+                var plotModel = new PlotModel { Title = "Test plot" };
+                plotModel.Series.Add(new FunctionSeries(Math.Sin, 0, Math.PI * 8, 200, "Math.Sin"));
+                return new SvgExporter { IsDocument = false, ClipPathIdPrefix = prefix }.ExportToString(plotModel);
+            }
+
+            string[] Ids(string svg) => System.Text.RegularExpressions.Regex.Matches(svg, "<clipPath id=\"([^\"]+)\"").Cast<System.Text.RegularExpressions.Match>().Select(m => m.Groups[1].Value).ToArray();
+
+            var first = Ids(Export("first-"));
+            var second = Ids(Export("second-"));
+            var defaults = Ids(new SvgExporter { IsDocument = false }.ExportToString(new PlotModel { Series = { new FunctionSeries(Math.Sin, 0, 1, 10) } }));
+
+            Assert.That(first, Is.Not.Empty);
+            Assert.That(first.Intersect(second), Is.Empty);
+            Assert.That(defaults, Has.All.StartWith("clipPath"));
+        }
+
+        [Test]
         public void ExportToString_TestPlot_ValidSvgDocument()
         {
             var plotModel = new PlotModel { Title = "Test plot" };
