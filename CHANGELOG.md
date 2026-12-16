@@ -17,6 +17,7 @@ All notable changes to this project will be documented in this file.
 
 ### Fixed
 - DateTimeAxis converting local time rather than UTC to TimeZone
+- IntervalBarSeries label rendering failure
 
 ### Changed
 - Target .NET 10, remove target .NET 6 (out of support and incompatible with nuget updates)

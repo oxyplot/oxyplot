@@ -230,6 +230,7 @@ namespace OxyPlot.Series
                     case IntervalBarItem intervalBarItem:
                         v.Add(intervalBarItem.Start);
                         v.Add(intervalBarItem.End);
+                        v.Add(intervalBarItem.Title);
                         break;
 
                     case TornadoBarItem tornadoBarItem:
