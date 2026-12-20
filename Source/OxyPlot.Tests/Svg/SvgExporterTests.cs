@@ -13,6 +13,7 @@ namespace OxyPlot.Tests
     using ExampleLibrary;
     using NUnit.Framework;
 
+    using OxyPlot.Legends;
     using OxyPlot.Series;
 
     // ReSharper disable InconsistentNaming
@@ -26,6 +27,32 @@ namespace OxyPlot.Tests
         public void Init()
         {
             Directory.CreateDirectory(DestinationDirectory);
+        }
+
+        [TestCase(false, 72)]
+        [TestCase(true, 54)]
+        public void ExportToString_LegendWidth_UsesTheSelectedTextMeasurer(bool custom, double expectedWidth)
+        {
+            // With no padding or symbol, only the ten Courier characters contribute to
+            // the legend width. Each takes 0.6 em at size 12 in SVG or 9 in PDF.
+            var legend = new Legend
+            {
+                LegendOrientation = LegendOrientation.Horizontal,
+                LegendPosition = LegendPosition.TopCenter,
+                LegendFont = "Courier",
+                LegendFontSize = 12,
+                LegendPadding = 0,
+                LegendSymbolLength = 0,
+                LegendSymbolMargin = 0
+            };
+            var model = new PlotModel();
+            model.Legends.Add(legend);
+            model.Series.Add(new LineSeries { Title = "Series Two" });
+            var measurer = custom ? new PdfRenderContext(800, 500, OxyColors.White) : null;
+
+            SvgExporter.ExportToString(model, 800, 500, false, measurer);
+
+            Assert.That(legend.LegendArea.Width, Is.EqualTo(expectedWidth).Within(0.001));
         }
 
         [Test]

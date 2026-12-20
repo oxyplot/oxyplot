@@ -7,6 +7,8 @@ All notable changes to this project will be documented in this file.
 
 ### Fixed
 
+- Measure text at the emitted font size in the default SVG exporter to avoid clipping legend labels (#1737).
+
 ### Changed
 
 ## [2.2.1] - 2026-12-12
