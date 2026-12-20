@@ -65,7 +65,7 @@ namespace OxyPlot
         {
             if (textMeasurer == null)
             {
-                textMeasurer = new PdfRenderContext(width, height, model.Background);
+                textMeasurer = new SvgTextMeasurer(width, height, model.Background);
             }
 
             using (var rc = new SvgRenderContext(stream, width, height, isDocument, textMeasurer, model.Background, useVerticalTextAlignmentWorkaround))
@@ -120,6 +120,31 @@ namespace OxyPlot
         public string ExportToString(IPlotModel model)
         {
             return ExportToString(model, this.Width, this.Height, this.IsDocument, this.TextMeasurer, this.UseVerticalTextAlignmentWorkaround);
+        }
+
+        /// <summary>
+        /// Uses the built-in PDF font metrics at the size written by the SVG writer.
+        /// </summary>
+        private sealed class SvgTextMeasurer : PdfRenderContext
+        {
+            /// <summary>
+            /// Initializes a new instance of the <see cref="SvgTextMeasurer"/> class.
+            /// </summary>
+            /// <param name="width">The width of the plot.</param>
+            /// <param name="height">The height of the plot.</param>
+            /// <param name="background">The background color.</param>
+            public SvgTextMeasurer(double width, double height, OxyColor background)
+                : base(width, height, background)
+            {
+            }
+
+            /// <inheritdoc/>
+            public override OxySize MeasureText(string text, string fontFamily, double fontSize, double fontWeight)
+            {
+                // PdfRenderContext converts 96 dpi to 72 points per inch. SvgWriter emits
+                // the font size directly in user units, so undo that conversion here.
+                return base.MeasureText(text, fontFamily, fontSize * (96.0 / 72.0), fontWeight);
+            }
         }
     }
 }
