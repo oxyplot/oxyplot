@@ -5,6 +5,8 @@ All notable changes to this project will be documented in this file.
 
 ### Added
 
+- Support custom subscript and superscript sizes when measuring and drawing math text and in text annotations (#991)
+
 ### Fixed
 
 ### Changed

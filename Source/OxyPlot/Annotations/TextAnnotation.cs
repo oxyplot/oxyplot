@@ -66,6 +66,11 @@ namespace OxyPlot.Annotations
         /// <value>The stroke thickness.</value>
         public double StrokeThickness { get; set; }
 
+        /// <summary>
+        /// Gets or sets the script sizes used to measure and draw the annotation.
+        /// </summary>
+        public MathRenderingOptions? MathRenderingOptions { get; set; }
+
         /// <inheritdoc/>
         public override void Render(IRenderContext rc)
         {
@@ -78,7 +83,9 @@ namespace OxyPlot.Annotations
 
             var position = this.Transform(this.TextPosition) + this.Orientate(this.Offset);
 
-            var textSize = rc.MeasureText(this.Text, this.ActualFont, this.ActualFontSize, this.ActualFontWeight);
+            var textSize = this.MathRenderingOptions == null
+                ? rc.MeasureText(this.Text, this.ActualFont, this.ActualFontSize, this.ActualFontWeight)
+                : rc.MeasureMathText(this.Text, this.ActualFont, this.ActualFontSize, this.ActualFontWeight, this.MathRenderingOptions);
             this.GetActualTextAlignment(out var ha, out var va);
 
             this.actualBounds = GetTextBounds(position, textSize, this.Padding, this.TextRotation, ha, va);
@@ -102,7 +109,10 @@ namespace OxyPlot.Annotations
                 this.ActualFontWeight,
                 this.TextRotation,
                 ha,
-                va);
+                va,
+                maxSize: null,
+                measure: false,
+                options: this.MathRenderingOptions);
         }
 
         /// <summary>

@@ -18,36 +18,14 @@ namespace OxyPlot
     /// </summary>
     public static class MathRenderingExtensions
     {
-        /// <summary>
-        /// Initializes static members of the <see cref = "MathRenderingExtensions" /> class.
-        /// </summary>
-        static MathRenderingExtensions()
-        {
-            SubAlignment = 0.6;
-            SuperAlignment = 0;
-            SubSize = 0.62;
-            SuperSize = 0.62;
-        }
+        /// <summary>Vertical displacement of subscripts relative to the font size.</summary>
+        private const double SubAlignment = 0.6;
 
-        /// <summary>
-        /// Gets or sets the subscript alignment.
-        /// </summary>
-        private static double SubAlignment { get; set; }
+        /// <summary>Vertical displacement of superscripts relative to the font size.</summary>
+        private const double SuperAlignment = 0;
 
-        /// <summary>
-        /// Gets or sets the subscript size.
-        /// </summary>
-        private static double SubSize { get; set; }
-
-        /// <summary>
-        /// Gets or sets the superscript alignment.
-        /// </summary>
-        private static double SuperAlignment { get; set; }
-
-        /// <summary>
-        /// Gets or sets the superscript size.
-        /// </summary>
-        private static double SuperSize { get; set; }
+        /// <summary>Default script sizes for callers that do not override them.</summary>
+        private static readonly MathRenderingOptions DefaultOptions = new MathRenderingOptions();
 
         /// <summary>
         /// Draws or measures text containing sub- and superscript.
@@ -82,6 +60,44 @@ namespace OxyPlot
             OxySize? maxSize,
             bool measure)
         {
+            return DrawMathText(rc, pt, text, textColor, fontFamily, fontSize, fontWeight, angle, ha, va, maxSize, measure, null);
+        }
+
+        /// <summary>
+        /// Draws or measures text containing sub- and superscript.
+        /// </summary>
+        /// <param name="rc">The render context.</param>
+        /// <param name="pt">The point.</param>
+        /// <param name="text">The text.</param>
+        /// <param name="textColor">Color of the text.</param>
+        /// <param name="fontFamily">The font family.</param>
+        /// <param name="fontSize">The font size.</param>
+        /// <param name="fontWeight">The font weight.</param>
+        /// <param name="angle">The angle.</param>
+        /// <param name="ha">The horizontal alignment.</param>
+        /// <param name="va">The vertical alignment.</param>
+        /// <param name="maxSize">The maximum size of the text.</param>
+        /// <param name="measure">Measure the size of the text if set to <c>true</c>.</param>
+        /// <param name="options">The script sizes, or null to use the default sizes.</param>
+        /// <returns>The size of the text.</returns>
+        /// <example>Subscript: H_{2}O
+        /// Superscript: E=mc^{2}
+        /// Both: A^{2}_{i,j}</example>
+        public static OxySize DrawMathText(
+            this IRenderContext rc,
+            ScreenPoint pt,
+            string text,
+            OxyColor textColor,
+            string fontFamily,
+            double fontSize,
+            double fontWeight,
+            double angle,
+            HorizontalAlignment ha,
+            VerticalAlignment va,
+            OxySize? maxSize,
+            bool measure,
+            MathRenderingOptions? options)
+        {
             if (string.IsNullOrEmpty(text))
             {
                 return OxySize.Empty;
@@ -93,7 +109,7 @@ namespace OxyPlot
                 var y = pt.Y;
 
                 // Measure
-                var size = InternalDrawMathText(rc, x, y, 0, 0, text, textColor, fontFamily, fontSize, fontWeight, true, angle);
+                var size = InternalDrawMathText(rc, x, y, 0, 0, text, textColor, fontFamily, fontSize, fontWeight, true, angle, options);
 
                 var dx = 0d;
                 var dy = 0d;
@@ -118,7 +134,7 @@ namespace OxyPlot
                         break;
                 }
 
-                InternalDrawMathText(rc, x, y, dx, dy, text, textColor, fontFamily, fontSize, fontWeight, false, angle);
+                InternalDrawMathText(rc, x, y, dx, dy, text, textColor, fontFamily, fontSize, fontWeight, false, angle, options);
                 return measure ? size : OxySize.Empty;
             }
 
@@ -176,9 +192,26 @@ namespace OxyPlot
         public static OxySize MeasureMathText(
             this IRenderContext rc, string text, string fontFamily, double fontSize, double fontWeight)
         {
+            return MeasureMathText(rc, text, fontFamily, fontSize, fontWeight, null);
+        }
+
+        /// <summary>
+        /// The measure math text.
+        /// </summary>
+        /// <param name="rc">The render context.</param>
+        /// <param name="text">The text.</param>
+        /// <param name="fontFamily">The font family.</param>
+        /// <param name="fontSize">The font size.</param>
+        /// <param name="fontWeight">The font weight.</param>
+        /// <param name="options">The script sizes, or null to use the default sizes.</param>
+        /// <returns>The size of the text.</returns>
+        public static OxySize MeasureMathText(
+            this IRenderContext rc, string text, string fontFamily, double fontSize, double fontWeight,
+            MathRenderingOptions? options)
+        {
             if (text.Contains("^{") || text.Contains("_{"))
             {
-                return InternalDrawMathText(rc, 0, 0, 0, 0, text, OxyColors.Black, fontFamily, fontSize, fontWeight, true, 0.0);
+                return InternalDrawMathText(rc, 0, 0, 0, 0, text, OxyColors.Black, fontFamily, fontSize, fontWeight, true, 0.0, options);
             }
 
             return rc.MeasureText(text, fontFamily, fontSize, fontWeight);
@@ -199,6 +232,7 @@ namespace OxyPlot
         /// <param name="fontWeight">The font weight.</param>
         /// <param name="measureOnly">Only measure if set to <c>true</c>.</param>
         /// <param name="angle">The angle of the text (degrees).</param>
+        /// <param name="options">The script sizes, or null to use the default sizes.</param>
         /// <returns>The size of the text.</returns>
         private static OxySize InternalDrawMathText(
             IRenderContext rc,
@@ -212,7 +246,8 @@ namespace OxyPlot
             double fontSize,
             double fontWeight,
             bool measureOnly,
-            double angle)
+            double angle,
+            MathRenderingOptions? options)
         {
             var i = 0;
             var angleRadian = (angle * Math.PI) / 180.0;
@@ -227,12 +262,13 @@ namespace OxyPlot
             var minimumY = y;
 
             // http://en.wikipedia.org/wiki/Subscript_and_superscript
+            options ??= DefaultOptions;
             var superScriptYDisplacement = fontSize * SuperAlignment;
 
             var subscriptYDisplacement = fontSize * SubAlignment;
 
-            var superscriptFontSize = fontSize * SuperSize;
-            var subscriptFontSize = fontSize * SubSize;
+            var superscriptFontSize = fontSize * options.SuperscriptSize;
+            var subscriptFontSize = fontSize * options.SubscriptSize;
 
             Func<double, double, string, double, OxySize> drawText = (xb, yb, text, fSize) =>
                 {
