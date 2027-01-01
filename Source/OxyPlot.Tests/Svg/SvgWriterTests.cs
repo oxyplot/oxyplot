@@ -18,6 +18,18 @@ namespace OxyPlot.Tests
     public class SvgWriterTests
     {
         [Test]
+        [SetCulture("de-DE")]
+        public void CreateStyleUsesInvariantRgbComponents()
+        {
+            using (var stream = new MemoryStream())
+            using (var writer = new SvgWriter(stream, 100, 100) { NumberFormat = "0.0" })
+            {
+                var style = writer.CreateStyle(OxyColor.FromRgb(255, 128, 0), OxyColors.Transparent, 1);
+                Assert.That(style, Does.Contain("rgb(255.0,128.0,0.0)"));
+            }
+        }
+
+        [Test]
         public void WriteEllipse()
         {
             const string FileName = "SvgWriterTests_WriteEllipse.svg";
