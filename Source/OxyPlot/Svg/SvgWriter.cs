@@ -454,7 +454,7 @@ namespace OxyPlot
             }
 
             var formatString = "rgb({0:" + this.NumberFormat + "},{1:" + this.NumberFormat + "},{2:" + this.NumberFormat + "})";
-            return string.Format(formatString, color.R, color.G, color.B);
+            return string.Format(CultureInfo.InvariantCulture, formatString, color.R, color.G, color.B);
         }
 
         /// <summary>

@@ -6,6 +6,7 @@ All notable changes to this project will be documented in this file.
 ### Added
 
 ### Fixed
+- Use invariant decimal points for SVG color components with a custom number format.
 
 ### Changed
 
